@@ -1,0 +1,49 @@
+// Loads launcher settings (hub.config.json) and the project registry
+// (projects.json). Both live beside the project root and are git-ignored so
+// local paths and the password hash never get committed.
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+export const ROOT = resolve(import.meta.dirname, '..');
+const HUB_CONFIG_PATH = resolve(ROOT, 'hub.config.json');
+const PROJECTS_PATH = resolve(ROOT, 'projects.json');
+
+const DEFAULT_SETTINGS = {
+  host: '0.0.0.0',
+  port: 8077,
+};
+
+async function readJson(path) {
+  try {
+    return JSON.parse(await readFile(path, 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return null;
+    throw new Error(`Could not read ${path}: ${err.message}`);
+  }
+}
+
+// Launcher settings plus the password hash and session secret. Missing file
+// means the launcher has not been set up yet (run `npm run set-password`).
+export async function loadHubConfig() {
+  const config = await readJson(HUB_CONFIG_PATH);
+  if (!config) return null;
+  return { ...DEFAULT_SETTINGS, ...config };
+}
+
+// The list of projects the launcher can start. An absent or empty file is
+// valid: the dashboard simply shows no projects yet.
+export async function loadProjects() {
+  const data = await readJson(PROJECTS_PATH);
+  const projects = data?.projects ?? [];
+  const seen = new Set();
+  for (const p of projects) {
+    if (!p.id || !p.command || !p.cwd || !p.port) {
+      throw new Error(`Project "${p.id ?? '(no id)'}" needs id, cwd, command and port.`);
+    }
+    if (seen.has(p.id)) throw new Error(`Duplicate project id: ${p.id}`);
+    seen.add(p.id);
+  }
+  return projects;
+}
+
+export { HUB_CONFIG_PATH, PROJECTS_PATH };

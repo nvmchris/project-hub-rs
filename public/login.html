@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project Hub — Sign in</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="login-page">
+    <main class="login-card">
+      <h1>Project Hub</h1>
+      <p class="muted">Enter your password to open the launcher.</p>
+      <form method="POST" action="/login">
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          autocomplete="current-password"
+          autofocus
+          required
+        />
+        <button type="submit">Sign in</button>
+      </form>
+      <p id="error" class="error" hidden>Wrong password. Try again.</p>
+    </main>
+    <script>
+      if (new URLSearchParams(location.search).has('error')) {
+        document.getElementById('error').hidden = false;
+      }
+    </script>
+  </body>
+</html>

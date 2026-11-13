@@ -1,0 +1,240 @@
+:root {
+  --bg: #0f1216;
+  --surface: #1a1f27;
+  --surface-2: #232a34;
+  --border: #2c343f;
+  --text: #e6e9ee;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-hover: #6ea0ff;
+  --green: #3fb950;
+  --red: #f85149;
+  --amber: #d29922;
+  --radius: 12px;
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--red);
+}
+
+code {
+  background: var(--surface-2);
+  padding: 0.1em 0.4em;
+  border-radius: 6px;
+  font-size: 0.9em;
+}
+
+/* --- Login --- */
+.login-page {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 12vh;
+}
+
+.login-card h1 {
+  font-size: 1.5rem;
+}
+
+.login-card p {
+  margin: 0.4rem 0 1.4rem;
+}
+
+.login-card form {
+  display: grid;
+  gap: 0.8rem;
+}
+
+input[type='password'] {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+input[type='password']:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* --- Topbar --- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.topbar h1 {
+  font-size: 1.25rem;
+}
+
+.logout {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.logout:hover {
+  color: var(--text);
+}
+
+main {
+  padding: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* --- Cards --- */
+.grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.card-head h2 {
+  font-size: 1.1rem;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: none;
+}
+
+.card[data-state='running'] .dot {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.card[data-state='starting'] .dot,
+.card[data-state='stopping'] .dot {
+  background: var(--amber);
+}
+
+.card[data-state='error'] .dot,
+.card[data-state='exited'] .dot {
+  background: var(--red);
+}
+
+.description {
+  margin: 0;
+  font-size: 0.9rem;
+  flex: 1;
+}
+
+.state {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+button,
+.open {
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+
+button:hover,
+.open:hover {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.start {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.start:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.open {
+  margin-left: auto;
+}
+
+.open[aria-disabled='true'] {
+  opacity: 0.4;
+  pointer-events: none;
+}

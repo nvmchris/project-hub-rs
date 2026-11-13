@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Local launcher config: contains the password hash and session secret
+hub.config.json
+
+# Local project registry: contains machine-specific paths
+projects.json
+
+# Environment / editor / OS
+.env
+*.log
+.DS_Store
+.idea/
+.vscode/

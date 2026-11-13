@@ -1,0 +1,14 @@
+{
+  "projects": [
+    {
+      "id": "morse-trainer",
+      "name": "Morse Trainer",
+      "description": "Learn and practise Morse code in the browser.",
+      "cwd": "/home/nvmchris/code/morse-trainer",
+      "command": "npm",
+      "args": ["start"],
+      "port": 8100,
+      "env": {}
+    }
+  ]
+}

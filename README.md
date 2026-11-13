@@ -1,0 +1,125 @@
+# project-hub
+
+A password-gated web launcher for your localhost projects. Open it from any of
+your devices, sign in with one password, and start, stop and use each project
+(like the Morse Trainer) from a simple dashboard. Designed to sit behind a
+private network such as [Tailscale](https://tailscale.com), so you reach it by
+one stable IP from anywhere without exposing anything to the open internet.
+
+Owner: nvmchris
+
+```
+Your phone / laptop ──(Tailscale)──► this PC ──► Project Hub (:8077)
+                                                   ├─ Start ─► Morse Trainer (:8100)
+                                                   └─ Start ─► …other projects
+```
+
+Zero runtime dependencies: plain Node.js standard library, matching the style
+of the projects it launches.
+
+## How it works
+
+- **Project Hub** is one small Node server (default port `8077`) that serves a
+  login page and a dashboard.
+- Each registered project is started as a child process on its own port and
+  bound to all network interfaces, so it is reachable over your tailnet.
+- The **password** gates the launcher (who may start/stop things). The
+  **network** (Tailscale/LAN) is the boundary that keeps strangers out — the
+  launcher is not meant to face the open internet on its own.
+
+## Install
+
+Requires Node.js 20 or newer. No `npm install` is needed (no dependencies).
+
+```bash
+cd ~/code/project-hub
+npm run set-password
+```
+
+`set-password` asks for a launcher password and writes `hub.config.json`
+(git-ignored; holds the scrypt password hash and a session secret).
+
+## Register your projects
+
+Edit `projects.json` (git-ignored; see `projects.example.json` for the shape).
+Each entry:
+
+```json
+{
+  "id": "morse-trainer",
+  "name": "Morse Trainer",
+  "description": "Learn and practise Morse code in the browser.",
+  "cwd": "/home/nvmchris/code/morse-trainer",
+  "command": "npm",
+  "args": ["start"],
+  "port": 8100,
+  "env": {}
+}
+```
+
+- `cwd` — the project's folder.
+- `command` / `args` — how to start it (e.g. `npm start`, or `python`,
+  `["-m", "flask", "run"]`).
+- `port` — the port the launcher assigns. It is passed to the child as the
+  `PORT` environment variable, and `HOST=0.0.0.0` is set too. The project must
+  honour `PORT` (most dev servers do).
+- Give every project a **different** port, and a port different from the hub's.
+
+## Run
+
+```bash
+npm start
+```
+
+Then open `http://<this-pc>:8077` — on the same machine that's
+`http://localhost:8077`; from another device use the PC's LAN or Tailscale IP.
+
+## Reach it from anywhere with Tailscale
+
+1. Install Tailscale on this PC and on your phone/laptop, signed into the same
+   account.
+2. On this PC: `sudo tailscale up`. Note its tailnet IP (`tailscale ip -4`) or
+   MagicDNS name.
+3. From any of your devices, open `http://<tailnet-ip>:8077`, sign in, start a
+   project, and click **Open**.
+
+Tailscale encrypts all traffic (WireGuard), so plain HTTP over the tailnet is
+fine — no TLS certificates to manage.
+
+## Run it on boot (optional, systemd)
+
+Create `~/.config/systemd/user/project-hub.service`:
+
+```ini
+[Unit]
+Description=Project Hub launcher
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/code/project-hub
+ExecStart=/usr/bin/node %h/code/project-hub/server.js
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+```
+
+```bash
+systemctl --user enable --now project-hub
+loginctl enable-linger "$USER"   # keep it running when logged out
+```
+
+## Test
+
+```bash
+npm test
+```
+
+## Security notes
+
+- The launcher trusts your private network. Do not port-forward `8077` to the
+  open internet; use Tailscale (or a VPN/reverse proxy with TLS) instead.
+- `hub.config.json` and `projects.json` are git-ignored on purpose — they hold
+  the password hash and local paths.
+- Started projects have no password of their own; anyone on your tailnet can
+  reach their ports directly. On a personal tailnet that is only your devices.
