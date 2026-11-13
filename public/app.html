@@ -4,17 +4,39 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Project Hub</title>
-    <link rel="icon" href="data:," />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f8cff'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='white'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
+    <!-- Inline SVG icon set, referenced with <use href="#i-..."> -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" /></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24">
+        <path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24">
+        <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+    </svg>
+
     <header class="topbar">
-      <h1>Project Hub</h1>
-      <a class="logout" href="/logout">Sign out</a>
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><svg><use href="#i-play" /></svg></span>
+        <div>
+          <h1>Project Hub</h1>
+          <p id="summary" class="muted small"></p>
+        </div>
+      </div>
+      <a class="logout" href="/logout"><svg aria-hidden="true"><use href="#i-logout" /></svg>Sign out</a>
     </header>
+
     <main>
-      <p id="empty" class="muted" hidden>
-        No projects registered yet. Add some to <code>projects.json</code>.
+      <p id="empty" class="empty muted" hidden>
+        No projects yet. Add some to <code>projects.json</code> and restart the hub.
       </p>
       <ul id="projects" class="grid"></ul>
     </main>
@@ -22,15 +44,24 @@
     <template id="card-template">
       <li class="card">
         <div class="card-head">
-          <span class="dot"></span>
-          <h2 class="name"></h2>
+          <span class="icon" aria-hidden="true"></span>
+          <div class="title">
+            <h2 class="name"></h2>
+            <span class="pill"><span class="dot"></span><span class="state"></span></span>
+          </div>
         </div>
         <p class="description muted"></p>
-        <p class="state"></p>
+        <pre class="log" hidden></pre>
         <div class="actions">
-          <button class="start" type="button">Start</button>
-          <button class="stop" type="button">Stop</button>
-          <a class="open" target="_blank" rel="noopener">Open</a>
+          <button class="btn primary start" type="button">
+            <svg aria-hidden="true"><use href="#i-play" /></svg><span>Start</span>
+          </button>
+          <button class="btn primary open" type="button">
+            <svg aria-hidden="true"><use href="#i-open" /></svg><span>Open</span>
+          </button>
+          <button class="btn stop" type="button">
+            <svg aria-hidden="true"><use href="#i-stop" /></svg><span>Stop</span>
+          </button>
         </div>
       </li>
     </template>

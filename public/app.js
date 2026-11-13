@@ -1,11 +1,20 @@
 // Dashboard client: lists projects, starts/stops them, and polls status.
-// The "Open" link points at the same host the launcher is served from, on the
-// project's own port — so it works whether you reached the hub over the LAN
-// or the tailnet.
+// After Start, it waits until the project accepts connections and then sends
+// you straight to it. Apps live on the same host as the hub, on their own
+// port, so links work whether you came in over the LAN or the tailnet.
+const POLL_MS = 3000;
+const FAST_POLL_MS = 700; // while waiting for a project to come up
+const START_TIMEOUT_MS = 30_000;
+const LOG_TAIL_LINES = 12;
+
 const list = document.getElementById('projects');
 const emptyMsg = document.getElementById('empty');
+const summary = document.getElementById('summary');
 const template = document.getElementById('card-template');
 const cards = new Map();
+// Projects we started from this page and will open once they are up: id -> start time.
+const pendingOpen = new Map();
+let pollTimer = null;
 
 async function api(path, method = 'GET') {
   const res = await fetch(path, { method });
@@ -17,49 +26,148 @@ async function api(path, method = 'GET') {
   return res.json();
 }
 
-function openUrl(port) {
+function appUrl(port) {
   return `${location.protocol}//${location.hostname}:${port}/`;
+}
+
+// Stable hue per project so the fallback monogram tiles differ in colour.
+function hueFor(id) {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.codePointAt(0)) % 360;
+  return h;
+}
+
+function initials(name) {
+  return name
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
+}
+
+// Collapse the server's process states into what the card shows.
+function displayState(p) {
+  if (pendingOpen.has(p.id) && p.state !== 'running') {
+    if (p.state === 'exited' || p.state === 'error') return 'crashed';
+    return 'starting';
+  }
+  if (p.state === 'error') return 'crashed';
+  if (p.state === 'exited') {
+    const { code, signal } = p.exitInfo ?? {};
+    return code && !signal ? 'crashed' : 'stopped';
+  }
+  return p.state; // running | starting | stopping | stopped
+}
+
+const LABELS = {
+  running: 'Running',
+  starting: 'Starting…',
+  stopping: 'Stopping…',
+  stopped: 'Stopped',
+  crashed: 'Crashed',
+};
+
+function createCard(p) {
+  const card = template.content.firstElementChild.cloneNode(true);
+  const icon = card.querySelector('.icon');
+  if (p.icon) {
+    icon.textContent = p.icon;
+  } else {
+    icon.textContent = initials(p.name);
+    icon.classList.add('monogram');
+    icon.style.setProperty('--hue', hueFor(p.id));
+  }
+  card.querySelector('.name').textContent = p.name;
+  card.querySelector('.description').textContent = p.description;
+  card.querySelector('.start').addEventListener('click', () => start(p.id));
+  card.querySelector('.stop').addEventListener('click', () => stop(p.id));
+  card.querySelector('.open').addEventListener('click', () => location.assign(appUrl(p.port)));
+  list.append(card);
+  cards.set(p.id, card);
+  return card;
 }
 
 function render(projects) {
   emptyMsg.hidden = projects.length > 0;
+  const running = projects.filter((p) => p.state === 'running').length;
+  summary.textContent = projects.length
+    ? `${running} of ${projects.length} running`
+    : '';
 
   for (const p of projects) {
-    let card = cards.get(p.id);
-    if (!card) {
-      card = template.content.firstElementChild.cloneNode(true);
-      card.querySelector('.name').textContent = p.name;
-      card.querySelector('.description').textContent = p.description;
-      card.querySelector('.start').addEventListener('click', () => act(p.id, 'start'));
-      card.querySelector('.stop').addEventListener('click', () => act(p.id, 'stop'));
-      list.append(card);
-      cards.set(p.id, card);
-    }
+    const card = cards.get(p.id) ?? createCard(p);
+    const state = displayState(p);
+    card.dataset.state = state;
+    card.querySelector('.state').textContent =
+      state === 'running' ? `Running · port ${p.port}` : LABELS[state];
 
-    const running = p.state === 'running';
-    const busy = p.state === 'starting' || p.state === 'stopping';
-    card.dataset.state = p.state;
-    card.querySelector('.state').textContent = running
-      ? `Running on port ${p.port}`
-      : p.state;
-    card.querySelector('.start').disabled = running || busy;
-    card.querySelector('.stop').disabled = p.state === 'stopped' || p.state === 'exited' || busy;
+    const startBtn = card.querySelector('.start');
+    startBtn.hidden = state === 'running';
+    startBtn.disabled = state === 'starting' || state === 'stopping';
+    startBtn.querySelector('span').textContent = state === 'starting' ? 'Starting…' : 'Start';
+    card.querySelector('.open').hidden = state !== 'running';
+    card.querySelector('.stop').disabled = !(state === 'running' || state === 'starting');
 
-    const open = card.querySelector('.open');
-    open.href = openUrl(p.port);
-    open.setAttribute('aria-disabled', String(!running));
+    if (pendingOpen.has(p.id)) handlePending(p, state);
   }
 }
 
-async function act(id, action) {
-  const card = cards.get(id);
-  card.querySelectorAll('button').forEach((b) => (b.disabled = true));
+function handlePending(p, state) {
+  if (state === 'running') {
+    pendingOpen.clear();
+    location.assign(appUrl(p.port));
+    return;
+  }
+  if (state === 'crashed') {
+    pendingOpen.delete(p.id);
+    showLog(p.id, 'It stopped right after starting. Last output:');
+    return;
+  }
+  if (Date.now() - pendingOpen.get(p.id) > START_TIMEOUT_MS) {
+    pendingOpen.delete(p.id);
+    showLog(p.id, `No answer on port ${p.port} after 30 seconds. Last output:`);
+  }
+}
+
+async function showLog(id, heading) {
+  const box = cards.get(id).querySelector('.log');
+  let lines = [];
   try {
-    await api(`/api/projects/${encodeURIComponent(id)}/${action}`, 'POST');
+    ({ logs: lines } = await api(`/api/projects/${encodeURIComponent(id)}/logs`));
   } catch (err) {
     console.error(err);
   }
-  await refresh();
+  box.textContent = [heading, ...lines.slice(-LOG_TAIL_LINES)].join('\n');
+  box.hidden = false;
+}
+
+async function start(id) {
+  const card = cards.get(id);
+  card.querySelector('.log').hidden = true;
+  pendingOpen.set(id, Date.now());
+  card.dataset.state = 'starting';
+  card.querySelector('.start').disabled = true;
+  try {
+    await api(`/api/projects/${encodeURIComponent(id)}/start`, 'POST');
+  } catch (err) {
+    console.error(err);
+  }
+  schedule(0);
+}
+
+async function stop(id) {
+  const card = cards.get(id);
+  pendingOpen.delete(id);
+  card.dataset.state = 'stopping';
+  card.querySelector('.state').textContent = LABELS.stopping;
+  card.querySelectorAll('button').forEach((b) => (b.disabled = true));
+  try {
+    await api(`/api/projects/${encodeURIComponent(id)}/stop`, 'POST');
+  } catch (err) {
+    console.error(err);
+  }
+  schedule(0);
 }
 
 async function refresh() {
@@ -69,7 +177,21 @@ async function refresh() {
   } catch (err) {
     console.error(err);
   }
+  schedule(pendingOpen.size ? FAST_POLL_MS : POLL_MS);
 }
 
+function schedule(ms) {
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(refresh, ms);
+}
+
+// Coming back with the Back button can restore this page from cache with a
+// pending redirect still queued; drop it so you aren't bounced straight back.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) {
+    pendingOpen.clear();
+    schedule(0);
+  }
+});
+
 refresh();
-setInterval(refresh, 3000);

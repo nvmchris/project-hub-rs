@@ -95,6 +95,7 @@ async function route(req, res) {
         id: p.id,
         name: p.name ?? p.id,
         description: p.description ?? '',
+        icon: p.icon ?? '',
         port: p.port,
         ...(await manager.status(p.id)),
       })),

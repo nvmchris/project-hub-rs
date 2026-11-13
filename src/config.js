@@ -34,11 +34,18 @@ export async function loadHubConfig() {
 // valid: the dashboard simply shows no projects yet.
 export async function loadProjects() {
   const data = await readJson(PROJECTS_PATH);
-  const projects = data?.projects ?? [];
+  return validateProjects(data?.projects ?? []);
+}
+
+// Fails fast on a broken registry so mistakes show at startup, not on click.
+export function validateProjects(projects) {
   const seen = new Set();
   for (const p of projects) {
     if (!p.id || !p.command || !p.cwd || !p.port) {
       throw new Error(`Project "${p.id ?? '(no id)'}" needs id, cwd, command and port.`);
+    }
+    if (p.icon !== undefined && typeof p.icon !== 'string') {
+      throw new Error(`Project "${p.id}": icon must be a string (an emoji or short text).`);
     }
     if (seen.has(p.id)) throw new Error(`Duplicate project id: ${p.id}`);
     seen.add(p.id);

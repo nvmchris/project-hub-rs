@@ -21,6 +21,10 @@ of the projects it launches.
 
 - **Project Hub** is one small Node server (default port `8077`) that serves a
   login page and a dashboard.
+- Click **Start** on a project and the dashboard waits until it is ready, then
+  takes you straight to it. Use the browser's Back button to return. If the
+  project crashes or doesn't answer within 30 seconds, its last output appears
+  on the card instead.
 - Each registered project is started as a child process on its own port and
   bound to all network interfaces, so it is reachable over your tailnet.
 - The **password** gates the launcher (who may start/stop things). The
@@ -49,6 +53,7 @@ Each entry:
   "id": "morse-trainer",
   "name": "Morse Trainer",
   "description": "Learn and practise Morse code in the browser.",
+  "icon": "📡",
   "cwd": "/home/nvmchris/code/morse-trainer",
   "command": "npm",
   "args": ["start"],
@@ -57,6 +62,9 @@ Each entry:
 }
 ```
 
+- `icon` — optional. An emoji (or a short bit of text) shown on the project's
+  card. Leave it out and the card shows the project's initials on a coloured
+  tile instead.
 - `cwd` — the project's folder.
 - `command` / `args` — how to start it (e.g. `npm start`, or `python`,
   `["-m", "flask", "run"]`).

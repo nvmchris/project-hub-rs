@@ -4,9 +4,12 @@
       "id": "morse-trainer",
       "name": "Morse Trainer",
       "description": "Learn and practise Morse code in the browser.",
+      "icon": "📡",
       "cwd": "/home/nvmchris/code/morse-trainer",
       "command": "npm",
-      "args": ["start"],
+      "args": [
+        "start"
+      ],
       "port": 8100,
       "env": {}
     }

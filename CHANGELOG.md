@@ -8,6 +8,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Starting a project now opens it automatically once it accepts connections;
+  if it crashes or doesn't answer within 30 seconds, its last output shows on
+  the card.
+- Optional `icon` per project in `projects.json` (an emoji), with a coloured
+  initials tile as the fallback.
+
+### Changed
+
+- Redesigned dashboard and login page: icon tiles, status pills, button icons,
+  a light theme that follows the system setting, and better phone layout.
+
 - Initial Project Hub launcher: password-gated web dashboard that starts,
   stops and monitors registered localhost projects.
 - Zero-dependency Node HTTP server with scrypt password hashing and signed
