@@ -19,6 +19,7 @@ const cards = new Map();
 // Projects we started from this page and will open once they are up: id -> start time.
 const pendingOpen = new Map();
 let pollTimer = null;
+let shuttingDown = false;
 
 async function api(path, method = 'GET') {
   const res = await fetch(path, { method });
@@ -186,6 +187,7 @@ async function refresh() {
 
 function schedule(ms) {
   clearTimeout(pollTimer);
+  if (shuttingDown) return;
   pollTimer = setTimeout(refresh, ms);
 }
 
@@ -196,6 +198,21 @@ window.addEventListener('pageshow', (event) => {
     pendingOpen.clear();
     schedule(0);
   }
+});
+
+document.getElementById('power-off').addEventListener('click', async () => {
+  if (!confirm('Shut down the PC? All running projects stop, and you need to switch the PC on by hand to use the hub again.')) return;
+  try {
+    await api('/api/power/off', 'POST');
+  } catch (err) {
+    alert(`Could not shut down: ${err.message}`);
+    return;
+  }
+  shuttingDown = true;
+  clearTimeout(pollTimer);
+  summary.textContent = 'PC is shutting down…';
+  list.replaceChildren();
+  emptyMsg.hidden = true;
 });
 
 refresh();

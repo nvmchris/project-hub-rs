@@ -25,6 +25,13 @@ of the projects it launches.
   takes you straight to it. Use the browser's Back button to return. If the
   project crashes or doesn't answer within 30 seconds, its last output appears
   on the card instead.
+- **Shut down** (top right) asks for confirmation, stops every running
+  project and powers off the PC with `systemctl poweroff`. To use the hub
+  again, switch the PC on; the hub starts by itself (see systemd below).
+  Most desktops let the logged-in user's service do this without a password;
+  check with
+  `systemd-run --user --wait --pipe -q busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanPowerOff`
+  (it should print `s "yes"`).
 - Each registered project is started as a child process on its own port and
   bound to all network interfaces, so it is reachable over your tailnet.
 - The **password** gates the launcher (who may start/stop things). The
@@ -158,5 +165,6 @@ npm test
   open internet; use Tailscale (or a VPN/reverse proxy with TLS) instead.
 - `hub.config.json` and `projects.json` are git-ignored on purpose — they hold
   the password hash and local paths.
+- Anyone signed in to the hub can power off the PC.
 - Started projects have no password of their own; anyone on your tailnet can
   reach their ports directly. On a personal tailnet that is only your devices.

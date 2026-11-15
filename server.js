@@ -18,6 +18,7 @@ import {
 } from './src/auth.js';
 import { ProcessManager } from './src/manager.js';
 import { PUBLIC_FILES } from './src/public-files.js';
+import { powerOff } from './src/power.js';
 
 const PUBLIC_DIR = resolve(ROOT, 'public');
 const CONTENT_TYPES = {
@@ -128,6 +129,15 @@ async function route(req, res) {
     const id = decodeURIComponent(logsMatch[1]);
     if (!manager.get(id)) return send(res, 404, { error: 'Unknown project' });
     return send(res, 200, { logs: manager.logs(id) });
+  }
+
+  if (path === '/api/power/off' && req.method === 'POST') {
+    // Answer first so the phone sees the confirmation before the PC goes down.
+    send(res, 202, { ok: true });
+    console.log('Power off requested from the dashboard, stopping projects...');
+    await manager.stopAll();
+    powerOff();
+    return;
   }
 
   send(res, 404, { error: 'Not found' });

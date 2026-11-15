@@ -23,6 +23,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (including a maskable one) and a service worker that shows a "can't reach
   your PC" screen when the hub is offline.
 - README guide for serving the hub over HTTPS with `tailscale serve`.
+- **Shut down** button on the dashboard: after a confirmation it stops all
+  projects and powers off the PC, so you can switch it off from your phone.
 
 ### Changed
 
