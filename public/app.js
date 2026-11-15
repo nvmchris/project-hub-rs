@@ -6,6 +6,10 @@ const POLL_MS = 3000;
 const FAST_POLL_MS = 700; // while waiting for a project to come up
 const START_TIMEOUT_MS = 30_000;
 const LOG_TAIL_LINES = 12;
+// Projects always run over plain HTTP on their own port, even when the hub
+// itself is reached over HTTPS (Tailscale serve), so don't copy the hub's
+// protocol into project links.
+const APP_PROTOCOL = 'http:';
 
 const list = document.getElementById('projects');
 const emptyMsg = document.getElementById('empty');
@@ -27,7 +31,7 @@ async function api(path, method = 'GET') {
 }
 
 function appUrl(port) {
-  return `${location.protocol}//${location.hostname}:${port}/`;
+  return `${APP_PROTOCOL}//${location.hostname}:${port}/`;
 }
 
 // Stable hue per project so the fallback monogram tiles differ in colour.

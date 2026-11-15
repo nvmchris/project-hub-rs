@@ -94,6 +94,35 @@ Then open `http://<this-pc>:8077` — on the same machine that's
 Tailscale encrypts all traffic (WireGuard), so plain HTTP over the tailnet is
 fine — no TLS certificates to manage.
 
+## Install it as an Android app
+
+Chrome on Android can install the hub as an app (icon in the app drawer,
+opens full screen, offline screen when your PC can't be reached). Chrome only
+does this for HTTPS addresses, so first give the hub one through Tailscale:
+
+1. In the Tailscale admin console, open **DNS** and make sure **MagicDNS** and
+   **HTTPS Certificates** are both enabled.
+2. On this PC, publish the hub on your tailnet over HTTPS. The setting
+   persists across reboots:
+
+   ```bash
+   sudo tailscale serve --bg 8077
+   ```
+
+   `tailscale serve status` shows the address, e.g.
+   `https://alpha.<your-tailnet>.ts.net`. The first visit can take a few
+   seconds while Tailscale fetches the certificate.
+3. On the phone (with Tailscale on), open that address in **Chrome**, sign in,
+   then tap **⋮ → Install app** (or **Add to Home screen → Install**).
+
+Projects themselves still open over plain HTTP on their own ports
+(`http://alpha.<your-tailnet>.ts.net:8100`, …); the hub's **Open** links take
+care of that. The plain `http://<tailnet-ip>:8077` address keeps working as a
+normal web page.
+
+The app icons are rendered from `public/icons/*.svg`; after editing those,
+run `scripts/make-icons.sh` (needs `rsvg-convert`).
+
 ## Run it on boot (optional, systemd)
 
 Create `~/.config/systemd/user/project-hub.service`:

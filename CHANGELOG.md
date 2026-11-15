@@ -8,20 +8,28 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Starting a project now opens it automatically once it accepts connections;
-  if it crashes or doesn't answer within 30 seconds, its last output shows on
-  the card.
-- Optional `icon` per project in `projects.json` (an emoji), with a coloured
-  initials tile as the fallback.
-
-### Changed
-
-- Redesigned dashboard and login page: icon tiles, status pills, button icons,
-  a light theme that follows the system setting, and better phone layout.
-
 - Initial Project Hub launcher: password-gated web dashboard that starts,
   stops and monitors registered localhost projects.
 - Zero-dependency Node HTTP server with scrypt password hashing and signed
   session cookies.
 - `projects.json` registry and `npm run set-password` first-run setup.
 - Morse Trainer registered as the first example project.
+- Starting a project now opens it automatically once it accepts connections;
+  if it crashes or doesn't answer within 30 seconds, its last output shows on
+  the card.
+- Optional `icon` per project in `projects.json` (an emoji), with a coloured
+  initials tile as the fallback.
+- Installable as an Android app from Chrome: web app manifest, app icons
+  (including a maskable one) and a service worker that shows a "can't reach
+  your PC" screen when the hub is offline.
+- README guide for serving the hub over HTTPS with `tailscale serve`.
+
+### Changed
+
+- Redesigned dashboard and login page: icon tiles, status pills, button icons,
+  a light theme that follows the system setting, and better phone layout.
+
+### Fixed
+
+- Project **Open** links now always use HTTP, so they keep working when the
+  hub itself is opened over HTTPS.

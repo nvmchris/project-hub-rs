@@ -141,6 +141,22 @@ code {
   margin: 1rem 0 0;
 }
 
+/* Offline screen */
+.app-icon {
+  display: block;
+  border-radius: 11px;
+  margin-bottom: 1rem;
+}
+
+.checklist {
+  margin: 0 0 1.4rem;
+  padding-left: 1.2rem;
+}
+
+.login-card > button {
+  width: 100%;
+}
+
 input[type='password'] {
   width: 100%;
   padding: 0.75rem 0.9rem;

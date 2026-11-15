@@ -17,6 +17,7 @@ import {
   COOKIE_NAME,
 } from './src/auth.js';
 import { ProcessManager } from './src/manager.js';
+import { PUBLIC_FILES } from './src/public-files.js';
 
 const PUBLIC_DIR = resolve(ROOT, 'public');
 const CONTENT_TYPES = {
@@ -24,6 +25,8 @@ const CONTENT_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
 };
@@ -74,8 +77,9 @@ async function route(req, res) {
     res.writeHead(303, { Location: '/login', 'Set-Cookie': clearCookie() });
     return res.end();
   }
-  if (path === '/static/styles.css') return serveFile(res, 'styles.css');
-  if (path === '/static/app.js') return serveFile(res, 'app.js');
+  if (req.method === 'GET' && Object.hasOwn(PUBLIC_FILES, path)) {
+    return serveFile(res, PUBLIC_FILES[path]);
+  }
 
   // --- Everything below requires a valid session ---
   if (!isAuthed(req)) {
