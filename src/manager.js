@@ -113,9 +113,14 @@ export class ProcessManager {
     let state = entry?.state ?? 'stopped';
     if (entry?.child && state === 'starting' && portOpen) state = 'running';
     if (entry?.child && state !== 'stopping' && portOpen) state = 'running';
+    // Port served by a process the hub did not start (e.g. a systemd service):
+    // show it as running so it can be opened, but the hub cannot stop it.
+    const external = portOpen && !entry?.child;
+    if (external) state = 'running';
     return {
       id,
       state,
+      external,
       portOpen,
       startedAt: entry?.startedAt ?? null,
       exitInfo: entry?.exitInfo ?? null,

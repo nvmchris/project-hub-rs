@@ -105,14 +105,17 @@ function render(projects) {
     const state = displayState(p);
     card.dataset.state = state;
     card.querySelector('.state').textContent =
-      state === 'running' ? `Running · port ${p.port}` : LABELS[state];
+      state === 'running'
+        ? `Running · port ${p.port}${p.external ? ' · service' : ''}`
+        : LABELS[state];
 
     const startBtn = card.querySelector('.start');
     startBtn.hidden = state === 'running';
     startBtn.disabled = state === 'starting' || state === 'stopping';
     startBtn.querySelector('span').textContent = state === 'starting' ? 'Starting…' : 'Start';
     card.querySelector('.open').hidden = state !== 'running';
-    card.querySelector('.stop').disabled = !(state === 'running' || state === 'starting');
+    card.querySelector('.stop').disabled =
+      p.external || !(state === 'running' || state === 'starting');
 
     if (pendingOpen.has(p.id)) handlePending(p, state);
   }
