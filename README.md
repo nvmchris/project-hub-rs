@@ -147,6 +147,8 @@ After=network-online.target
 WorkingDirectory=%h/code/project-hub
 ExecStart=/usr/bin/node %h/code/project-hub/server.js
 Restart=on-failure
+# Restarting the hub must not kill the apps it started (see below).
+KillMode=process
 
 [Install]
 WantedBy=default.target
@@ -156,6 +158,12 @@ WantedBy=default.target
 systemctl --user enable --now project-hub
 loginctl enable-linger "$USER"   # keep it running when logged out
 ```
+
+Apps keep running when the hub stops or restarts (`systemctl --user restart
+project-hub`, e.g. after editing `projects.json`). The hub records them in
+`.state/running.json` and picks them up again on the next start, so they can
+still be stopped from the dashboard. App output goes to `.state/logs/<id>.log`.
+Pressing Ctrl+C on a hub started in a terminal still stops all apps.
 
 ## Test
 

@@ -6,6 +6,8 @@ hub.config.json
 
 # Local project registry: contains machine-specific paths
 projects.json
+# Running apps and their logs (see src/manager.js)
+.state/
 
 # Environment / editor / OS
 .env

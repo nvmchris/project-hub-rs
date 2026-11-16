@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Restarting the hub no longer stops the apps it launched: app output goes to
+  `.state/logs/`, running apps are re-adopted from `.state/running.json`, and
+  the systemd unit uses `KillMode=process`.
+
 ### Added
 
 - Initial Project Hub launcher: password-gated web dashboard that starts,

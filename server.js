@@ -39,7 +39,8 @@ if (!hub) {
 }
 
 let projects = await loadProjects();
-const manager = new ProcessManager(projects);
+// Logs and the list of running apps live here, so apps survive a hub restart.
+const manager = new ProcessManager(projects, { stateDir: join(import.meta.dirname, '.state') });
 
 const server = createServer(async (req, res) => {
   try {
@@ -181,14 +182,17 @@ function send(res, status, obj) {
   res.end(body);
 }
 
-// Stop child processes cleanly when the launcher itself is shut down.
-for (const sig of ['SIGINT', 'SIGTERM']) {
-  process.on(sig, async () => {
-    console.log(`\nShutting down, stopping projects...`);
-    await manager.stopAll();
-    process.exit(0);
-  });
-}
+// SIGTERM (systemctl stop/restart) leaves running apps alone: the next start
+// adopts them again. Ctrl+C in a terminal (SIGINT) still stops them.
+process.on('SIGTERM', () => {
+  console.log('Shutting down, apps keep running and will be picked up on the next start.');
+  process.exit(0);
+});
+process.on('SIGINT', async () => {
+  console.log('\nShutting down, stopping projects...');
+  await manager.stopAll();
+  process.exit(0);
+});
 
 server.listen(hub.port, hub.host, () => {
   console.log(`Project Hub running at http://${hub.host}:${hub.port}`);
