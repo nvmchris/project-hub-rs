@@ -9,11 +9,20 @@ test('accepts a project with or without an icon', () => {
   assert.doesNotThrow(() => validateProjects([{ ...base, icon: '📡' }]));
 });
 
+test('a view-only project needs no command or cwd', () => {
+  assert.doesNotThrow(() => validateProjects([{ id: 'svc', port: 8104, viewOnly: true }]));
+  assert.throws(() => validateProjects([{ id: 'svc', port: 8104 }]), /cwd and command/);
+  assert.throws(
+    () => validateProjects([{ ...base, viewOnly: 'yes' }]),
+    /viewOnly must be true or false/,
+  );
+});
+
 test('rejects a non-string icon', () => {
   assert.throws(() => validateProjects([{ ...base, icon: 42 }]), /icon must be a string/);
 });
 
 test('rejects missing required fields and duplicate ids', () => {
-  assert.throws(() => validateProjects([{ id: 'x' }]), /needs id, cwd, command and port/);
+  assert.throws(() => validateProjects([{ id: 'x' }]), /needs id and port, plus cwd and command/);
   assert.throws(() => validateProjects([base, base]), /Duplicate project id/);
 });

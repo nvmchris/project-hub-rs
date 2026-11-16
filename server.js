@@ -102,6 +102,7 @@ async function route(req, res) {
         description: p.description ?? '',
         icon: p.icon ?? '',
         port: p.port,
+        viewOnly: p.viewOnly === true,
         ...(await manager.status(p.id)),
       })),
     );
@@ -112,6 +113,7 @@ async function route(req, res) {
   if (startMatch && req.method === 'POST') {
     const id = decodeURIComponent(startMatch[1]);
     if (!manager.get(id)) return send(res, 404, { error: 'Unknown project' });
+    if (manager.get(id).viewOnly) return send(res, 403, { error: 'Project is view-only' });
     manager.start(id);
     return send(res, 200, await manager.status(id));
   }
@@ -120,6 +122,7 @@ async function route(req, res) {
   if (stopMatch && req.method === 'POST') {
     const id = decodeURIComponent(stopMatch[1]);
     if (!manager.get(id)) return send(res, 404, { error: 'Unknown project' });
+    if (manager.get(id).viewOnly) return send(res, 403, { error: 'Project is view-only' });
     await manager.stop(id);
     return send(res, 200, await manager.status(id));
   }

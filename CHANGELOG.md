@@ -12,6 +12,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   stops and monitors registered localhost projects.
 - Apps already running on their port without the hub (e.g. a systemd service)
   show as running with an Open button; Stop is disabled for them.
+- Optional `viewOnly` project field: the card only offers Open, and the API
+  refuses to start or stop the project.
 - Zero-dependency Node HTTP server with scrypt password hashing and signed
   session cookies.
 - `projects.json` registry and `npm run set-password` first-run setup.

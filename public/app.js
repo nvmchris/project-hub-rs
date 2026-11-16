@@ -110,12 +110,13 @@ function render(projects) {
         : LABELS[state];
 
     const startBtn = card.querySelector('.start');
-    startBtn.hidden = state === 'running';
+    startBtn.hidden = p.viewOnly || state === 'running';
     startBtn.disabled = state === 'starting' || state === 'stopping';
     startBtn.querySelector('span').textContent = state === 'starting' ? 'Starting…' : 'Start';
     card.querySelector('.open').hidden = state !== 'running';
-    card.querySelector('.stop').disabled =
-      p.external || !(state === 'running' || state === 'starting');
+    const stopBtn = card.querySelector('.stop');
+    stopBtn.hidden = p.viewOnly;
+    stopBtn.disabled = p.external || !(state === 'running' || state === 'starting');
 
     if (pendingOpen.has(p.id)) handlePending(p, state);
   }

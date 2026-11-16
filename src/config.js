@@ -41,8 +41,15 @@ export async function loadProjects() {
 export function validateProjects(projects) {
   const seen = new Set();
   for (const p of projects) {
-    if (!p.id || !p.command || !p.cwd || !p.port) {
-      throw new Error(`Project "${p.id ?? '(no id)'}" needs id, cwd, command and port.`);
+    if (p.viewOnly !== undefined && typeof p.viewOnly !== 'boolean') {
+      throw new Error(`Project "${p.id}": viewOnly must be true or false.`);
+    }
+    // View-only projects run on their own (e.g. a systemd service): the hub
+    // only opens them, so it needs no command to start them.
+    if (!p.id || !p.port || (!p.viewOnly && (!p.command || !p.cwd))) {
+      throw new Error(
+        `Project "${p.id ?? '(no id)'}" needs id and port, plus cwd and command unless viewOnly.`,
+      );
     }
     if (p.icon !== undefined && typeof p.icon !== 'string') {
       throw new Error(`Project "${p.id}": icon must be a string (an emoji or short text).`);

@@ -78,6 +78,10 @@ Each entry:
 - `port` — the port the launcher assigns. It is passed to the child as the
   `PORT` environment variable, and `HOST=0.0.0.0` is set too. The project must
   honour `PORT` (most dev servers do).
+- `viewOnly` — optional. `true` for an app that runs on its own (e.g. as a
+  systemd service): the card only offers **Open**, without Start or Stop, and
+  the API refuses to start or stop it. `cwd`, `command` and `args` are then not
+  needed.
 - Give every project a **different** port, and a port different from the hub's.
 
 ## Run
