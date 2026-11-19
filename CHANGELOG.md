@@ -14,6 +14,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `autostart: true` per project starts it when the hub starts; `links` adds extra
+  links to the project's card.
 - Initial Project Hub launcher: password-gated web dashboard that starts,
   stops and monitors registered localhost projects.
 - Apps already running on their port without the hub (e.g. a systemd service)

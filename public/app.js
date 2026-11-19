@@ -85,6 +85,15 @@ function createCard(p) {
   }
   card.querySelector('.name').textContent = p.name;
   card.querySelector('.description').textContent = p.description;
+  const links = card.querySelector('.links');
+  for (const l of p.links ?? []) {
+    const a = document.createElement('a');
+    a.href = l.url;
+    a.textContent = l.label;
+    a.rel = 'noopener';
+    links.append(a);
+  }
+  links.hidden = !links.children.length;
   card.querySelector('.start').addEventListener('click', () => start(p.id));
   card.querySelector('.stop').addEventListener('click', () => stop(p.id));
   card.querySelector('.open').addEventListener('click', () => location.assign(appUrl(p.port)));

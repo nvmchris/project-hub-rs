@@ -82,6 +82,14 @@ Each entry:
   systemd service): the card only offers **Open**, without Start or Stop, and
   the API refuses to start or stop it. `cwd`, `command` and `args` are then not
   needed.
+- `autostart` — optional. `true` starts the app whenever the hub starts (after
+  apps that are still running have been picked up again). Apps that already
+  run are left alone, starts are spaced one second apart, each is logged
+  (`Autostart: ...`), and a failure is logged without stopping the hub.
+  Ignored for `viewOnly` projects.
+- `links` — optional. Extra links on the card, e.g.
+  `[{"label": "Wake page", "url": "https://homepi.example.ts.net/music"}]`.
+  Only `http(s)` URLs.
 - Give every project a **different** port, and a port different from the hub's.
 
 ## Run

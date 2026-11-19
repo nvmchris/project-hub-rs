@@ -38,6 +38,15 @@ export async function loadProjects() {
 }
 
 // Fails fast on a broken registry so mistakes show at startup, not on click.
+function validateLinks(p) {
+  const ok =
+    Array.isArray(p.links) &&
+    p.links.every((l) => l && typeof l.label === 'string' && l.label && /^https?:\/\//.test(l.url));
+  if (!ok) {
+    throw new Error(`Project "${p.id}": links must be a list of {label, url} with http(s) urls.`);
+  }
+}
+
 export function validateProjects(projects) {
   const seen = new Set();
   for (const p of projects) {
@@ -54,6 +63,10 @@ export function validateProjects(projects) {
     if (p.icon !== undefined && typeof p.icon !== 'string') {
       throw new Error(`Project "${p.id}": icon must be a string (an emoji or short text).`);
     }
+    if (p.autostart !== undefined && typeof p.autostart !== 'boolean') {
+      throw new Error(`Project "${p.id}": autostart must be true or false.`);
+    }
+    if (p.links !== undefined) validateLinks(p);
     if (seen.has(p.id)) throw new Error(`Duplicate project id: ${p.id}`);
     seen.add(p.id);
   }

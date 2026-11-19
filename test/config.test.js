@@ -26,3 +26,17 @@ test('rejects missing required fields and duplicate ids', () => {
   assert.throws(() => validateProjects([{ id: 'x' }]), /needs id and port, plus cwd and command/);
   assert.throws(() => validateProjects([base, base]), /Duplicate project id/);
 });
+
+test('validates autostart and links', () => {
+  assert.doesNotThrow(() =>
+    validateProjects([
+      { ...base, autostart: true, links: [{ label: 'Wake', url: 'https://pi.example/music' }] },
+    ]),
+  );
+  assert.throws(() => validateProjects([{ ...base, autostart: 'yes' }]), /autostart must be/);
+  assert.throws(() => validateProjects([{ ...base, links: 'x' }]), /links must be/);
+  assert.throws(
+    () => validateProjects([{ ...base, links: [{ label: 'x', url: 'javascript:alert(1)' }] }]),
+    /http\(s\)/,
+  );
+});

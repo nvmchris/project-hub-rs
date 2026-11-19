@@ -16,6 +16,7 @@ import {
   clearCookie,
   COOKIE_NAME,
 } from './src/auth.js';
+import { autostartProjects } from './src/autostart.js';
 import { ProcessManager } from './src/manager.js';
 import { PUBLIC_FILES } from './src/public-files.js';
 import { powerOff } from './src/power.js';
@@ -104,6 +105,7 @@ async function route(req, res) {
         icon: p.icon ?? '',
         port: p.port,
         viewOnly: p.viewOnly === true,
+        links: p.links ?? [],
         ...(await manager.status(p.id)),
       })),
     );
@@ -197,4 +199,6 @@ process.on('SIGINT', async () => {
 server.listen(hub.port, hub.host, () => {
   console.log(`Project Hub running at http://${hub.host}:${hub.port}`);
   console.log(`Projects registered: ${projects.map((p) => p.id).join(', ') || '(none)'}`);
+  // Adoption already happened in the ProcessManager constructor; now fill the gaps.
+  autostartProjects(manager, projects).catch((err) => console.error('Autostart failed:', err));
 });
