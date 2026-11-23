@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The server is now a single Rust binary instead of a Node.js script
+  (`project-hub`, `project-hub set-password`). API, frontend, config files,
+  password hashes, sessions and `.state/` are unchanged, so an existing setup
+  keeps working; only the systemd `ExecStart` line changes.
+
 ### Fixed
 
 - Restarting the hub no longer stops the apps it launched: app output goes to
