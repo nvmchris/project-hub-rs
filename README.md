@@ -1,4 +1,8 @@
-# project-hub
+# project-hub-rs
+
+The Rust version of [project-hub](https://github.com/nvmchris/project-hub),
+which stays as the Node.js fallback.
+
 
 A password-gated web launcher for your localhost projects. Open it from any of
 your devices, sign in with one password, and start, stop and use each project
@@ -194,8 +198,8 @@ cargo build --release
 systemctl --user restart project-hub   # running apps keep running
 ```
 
-Coming from the old Node.js version: `hub.config.json`, `projects.json` and
-`.state/` keep working as they are. Build once, then change `ExecStart` in the
+Switching from the Node.js version (nvmchris/project-hub): copy `hub.config.json`, `projects.json` and
+`.state/` into this folder; they work as they are. Build once, then change `ExecStart` in the
 systemd unit to the binary (see above) and run `systemctl --user daemon-reload`.
 
 ## Security notes
