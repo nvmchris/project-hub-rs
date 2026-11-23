@@ -1,5 +1,5 @@
-# Dependencies
-node_modules/
+# Build output
+target/
 
 # Local launcher config: contains the password hash and session secret
 hub.config.json

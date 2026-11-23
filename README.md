@@ -14,12 +14,12 @@ Your phone / laptop ──(Tailscale)──► this PC ──► Project Hub (:8
                                                    └─ Start ─► …other projects
 ```
 
-Zero runtime dependencies: plain Node.js standard library, matching the style
-of the projects it launches.
+One small Rust binary: no runtime to install or keep updated on the machine
+it runs on.
 
 ## How it works
 
-- **Project Hub** is one small Node server (default port `8077`) that serves a
+- **Project Hub** is one small Rust server (default port `8077`) that serves a
   login page and a dashboard.
 - Click **Start** on a project and the dashboard waits until it is ready, then
   takes you straight to it. Use the browser's Back button to return. If the
@@ -40,12 +40,17 @@ of the projects it launches.
 
 ## Install
 
-Requires Node.js 20 or newer. No `npm install` is needed (no dependencies).
+Needs Linux and a Rust toolchain (`rustup` or your distribution's `rust`
+package) to build.
 
 ```bash
 cd ~/code/project-hub
-npm run set-password
+cargo build --release
+./target/release/project-hub set-password
 ```
+
+Always run the binary from the project folder: it reads `hub.config.json`,
+`projects.json` and `public/` from there and keeps `.state/` there.
 
 `set-password` asks for a launcher password and writes `hub.config.json`
 (git-ignored; holds the scrypt password hash and a session secret).
@@ -95,7 +100,7 @@ Each entry:
 ## Run
 
 ```bash
-npm start
+./target/release/project-hub
 ```
 
 Then open `http://<this-pc>:8077` — on the same machine that's
@@ -153,7 +158,7 @@ After=network-online.target
 
 [Service]
 WorkingDirectory=%h/code/project-hub
-ExecStart=/usr/bin/node %h/code/project-hub/server.js
+ExecStart=%h/code/project-hub/target/release/project-hub
 Restart=on-failure
 # Restarting the hub must not kill the apps it started (see below).
 KillMode=process
@@ -176,8 +181,22 @@ Pressing Ctrl+C on a hub started in a terminal still stops all apps.
 ## Test
 
 ```bash
-npm test
+cargo test
 ```
+
+The process tests start a small `python3 -m http.server` as a stand-in app.
+
+## Update
+
+```bash
+git pull
+cargo build --release
+systemctl --user restart project-hub   # running apps keep running
+```
+
+Coming from the old Node.js version: `hub.config.json`, `projects.json` and
+`.state/` keep working as they are. Build once, then change `ExecStart` in the
+systemd unit to the binary (see above) and run `systemctl --user daemon-reload`.
 
 ## Security notes
 
